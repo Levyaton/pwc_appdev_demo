@@ -1,0 +1,43 @@
+package pwc.appdev.developer_test.api;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class LandRouteControllerIntegrationTest {
+
+  @Autowired private MockMvc mockMvc;
+
+  static Stream<ControllerRouteTestCase> routingScenarios() {
+    return Stream.of(
+        new ControllerRouteTestCase(
+            "Standard Pathing Happy Day",
+            "CZE",
+            "ITA",
+            HttpStatus.OK,
+            "{\"route\":[\"CZE\",\"AUT\",\"ITA\"]}"));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("routingScenarios")
+  void getLandRoute(ControllerRouteTestCase scenario) throws Exception {
+    ResultActions result =
+        mockMvc.perform(
+            get("/routing/{origin}/{destination}", scenario.origin(), scenario.destination()));
+
+    result.andExpect(status().is(scenario.expectedStatus().value()));
+    result.andExpect(content().json(scenario.expectedBody()));
+  }
+}
