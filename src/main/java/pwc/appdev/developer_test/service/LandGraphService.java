@@ -21,9 +21,21 @@ public class LandGraphService {
    * @param origin the ISO 3166-1 alpha-3 code for the origin country
    * @param destination the ISO 3166-1 alpha-3 code for the destination country
    * @return an ordered list of country codes from origin to destination
+   * @throws UnknownCountryException if either country code does not exist in the graph
+   * @throws NoLandRouteException if no land-border path connects origin to destination
    */
   public List<String> findShortestLandRoute(String origin, String destination) {
+    if (!landGraph.containsVertex(origin)) {
+      throw new UnknownCountryException("Unknown country code: " + origin);
+    }
+    if (!landGraph.containsVertex(destination)) {
+      throw new UnknownCountryException("Unknown country code: " + destination);
+    }
     var path = new BFSShortestPath<>(landGraph).getPath(origin, destination);
+    if (path == null) {
+      throw new NoLandRouteException(
+          "No land route exists between " + origin + " and " + destination);
+    }
     return path.getVertexList();
   }
 }

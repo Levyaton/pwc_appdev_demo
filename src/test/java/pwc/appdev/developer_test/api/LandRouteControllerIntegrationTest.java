@@ -2,6 +2,7 @@ package pwc.appdev.developer_test.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.stream.Stream;
@@ -27,7 +28,19 @@ class LandRouteControllerIntegrationTest {
             "CZE",
             "iTa",
             HttpStatus.OK,
-            "{\"route\":[\"CZE\",\"AUT\",\"ITA\"]}"));
+            "{\"route\":[\"CZE\",\"AUT\",\"ITA\"]}"),
+        new ControllerRouteTestCase(
+            "Unknown country code",
+            "BAD_ORIGIN",
+            "ITA",
+            HttpStatus.BAD_REQUEST,
+            "Unknown country code: BAD_ORIGIN"),
+        new ControllerRouteTestCase(
+            "No path exists",
+            "CZE",
+            "USA",
+            HttpStatus.BAD_REQUEST,
+            "No land route exists between CZE and USA"));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -38,6 +51,11 @@ class LandRouteControllerIntegrationTest {
             get("/routing/{origin}/{destination}", scenario.origin(), scenario.destination()));
 
     result.andExpect(status().is(scenario.expectedStatus().value()));
-    result.andExpect(content().json(scenario.expectedBody()));
+
+    if (scenario.expectedStatus() == HttpStatus.OK) {
+      result.andExpect(content().json(scenario.expectedBody()));
+    } else {
+      result.andExpect(jsonPath("$.detail").value(scenario.expectedBody()));
+    }
   }
 }

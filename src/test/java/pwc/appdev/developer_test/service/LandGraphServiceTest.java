@@ -1,6 +1,7 @@
 package pwc.appdev.developer_test.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -31,14 +32,25 @@ class LandGraphServiceTest {
         new ServiceRouteTestCase(
             "Standard Pathing Happy Day", "CZE", "ITA", List.of("CZE", "AUT", "ITA"), null),
         new ServiceRouteTestCase(
-            "Origin and Destination is the Same", "CZE", "CZE", List.of("CZE"), null));
+            "Origin and Destination is the Same", "CZE", "CZE", List.of("CZE"), null),
+        new ServiceRouteTestCase("No path exists", "CZE", "USA", null, NoLandRouteException.class),
+        new ServiceRouteTestCase(
+            "Bad origin input", "BAD_ORIGIN", "ITA", null, UnknownCountryException.class),
+        new ServiceRouteTestCase(
+            "Bad destination input", "CZE", "BAD_DESTINATION", null, UnknownCountryException.class));
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("routeScenarios")
   void findShortestLandRoute(ServiceRouteTestCase testCase) {
-    assertEquals(
-        testCase.expectedRoute(),
-        service.findShortestLandRoute(testCase.origin(), testCase.destination()));
+    if (testCase.expectedException() != null) {
+      assertThrows(
+          testCase.expectedException(),
+          () -> service.findShortestLandRoute(testCase.origin(), testCase.destination()));
+    } else {
+      assertEquals(
+          testCase.expectedRoute(),
+          service.findShortestLandRoute(testCase.origin(), testCase.destination()));
+    }
   }
 }
