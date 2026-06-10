@@ -25,7 +25,7 @@ class LandRouteControllerIntegrationTest {
         new ControllerRouteTestCase(
             "Standard Pathing Happy Day",
             "CZE",
-            "ITA",
+            "iTa",
             HttpStatus.OK,
             "{\"route\":[\"CZE\",\"AUT\",\"ITA\"]}"));
   }
